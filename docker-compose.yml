@@ -1,0 +1,32 @@
+# shortcut: demo over plain HTTP on an internal network, add HTTPS before real use.
+name: qualys-chat-react
+
+services:
+  chat:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Docker bypasses ufw, so the address must be chosen explicitly.
+      - "${CHAT_IP:?preencha no .env}:${CHAT_PORT:-8080}:3000"
+    environment:
+      CHAT_EMAIL: ${CHAT_EMAIL:?preencha no .env}
+      CHAT_PASSWORD: ${CHAT_PASSWORD:?preencha no .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?preencha no .env}
+      MCP_URL: http://qualys-mcp:8765/mcp
+
+  # No published port: only the chat container can reach it.
+  qualys-mcp:
+    build:
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir qualys-cli-mcp==1.0.0 && useradd -m app
+        USER app
+        CMD ["qualys-cli-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
+    restart: unless-stopped
+    environment:
+      QUALYS_USERNAME: ${QUALYS_USERNAME:?preencha no .env}
+      QUALYS_PASSWORD: ${QUALYS_PASSWORD:?preencha no .env}
+      QUALYS_MCP_DENY_WRITE: "1"
+      QUALYS_MCP_ALLOWED_MODULES: vm,pc,pm,etm,was,asset,tc,ca,cs,csam,fim,edr,doctor
+      # Caps each answer near 50k tokens: Haiku costs 5x more above 100k.
+      QUALYS_MCP_MAX_RESPONSE: "150000"

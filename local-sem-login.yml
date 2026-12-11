@@ -1,0 +1,7 @@
+# Somente localhost: sem login, quem abre e administrador. Nao usar no servidor.
+services:
+  chat:
+    environment:
+      WEBUI_AUTH: "False"
+      WEBUI_ADMIN_EMAIL: ""
+      WEBUI_ADMIN_PASSWORD: ""
