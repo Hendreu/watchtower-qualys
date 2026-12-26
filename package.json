@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "node dev.js",
     "build": "vite build",
     "start": "node server/index.js",
     "test": "node --test"
