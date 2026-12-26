@@ -36,6 +36,8 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-}
       LITELLM_BASE_URL: ${LITELLM_BASE_URL:?preencha no .env}
       LITELLM_API_KEY: ${LITELLM_API_KEY:?preencha no .env}
+      # Empty means Claude is off.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MCP_URL: http://qualys-mcp:8765/mcp
       FALCON_MCP_URL: http://falcon-mcp:8000/mcp
       # Empty means the source is off.
