@@ -1,32 +1,87 @@
-# shortcut: demo over plain HTTP on an internal network, add HTTPS before real use.
+# Plain HTTP: keep CHAT_IP at 127.0.0.1 until an HTTPS proxy is in front, then set COOKIE_SECURE=1.
 name: qualys-chat-react
+
+x-hardening: &hardening
+  mem_limit: 1g
+  memswap_limit: 1g
+  pids_limit: 200
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
 
 services:
   chat:
+    <<: *hardening
     build: .
     restart: unless-stopped
     ports:
       # Docker bypasses ufw, so the address must be chosen explicitly.
       - "${CHAT_IP:?preencha no .env}:${CHAT_PORT:-8080}:3000"
+    networks: [default, qualys, falcon]
     environment:
-      CHAT_EMAIL: ${CHAT_EMAIL:?preencha no .env}
-      CHAT_PASSWORD: ${CHAT_PASSWORD:?preencha no .env}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?preencha no .env}
+      CHAT_USERS: ${CHAT_USERS:?preencha no .env}
+      # The server refuses to start if this opens it to the network without HTTPS.
+      CHAT_IP: ${CHAT_IP}
+      CHAT_HOST: ${CHAT_HOST:-}
+      # 1 only behind HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:?preencha no .env}
+      LITELLM_API_KEY: ${LITELLM_API_KEY:?preencha no .env}
       MCP_URL: http://qualys-mcp:8765/mcp
+      FALCON_MCP_URL: http://falcon-mcp:8000/mcp
+      # Empty means the source is off.
+      GUARDICORE_URL: ${GUARDICORE_URL:-}
+      GUARDICORE_USERNAME: ${GUARDICORE_USERNAME:-}
+      GUARDICORE_PASSWORD: ${GUARDICORE_PASSWORD:-}
+      QUALYS_DB_HOST: ${QUALYS_DB_HOST:-}
+      QUALYS_DB_PORT: ${QUALYS_DB_PORT:-}
+      QUALYS_DB_NAME: ${QUALYS_DB_NAME:-}
+      QUALYS_DB_USER: ${QUALYS_DB_USER:-}
+      QUALYS_DB_PASSWORD: ${QUALYS_DB_PASSWORD:-}
+      # Empty means no TLS to the database.
+      QUALYS_DB_CA: ${QUALYS_DB_CA:-}
 
-  # No published port: only the chat container can reach it.
+  # No published port and a network of its own: only the chat container can reach it.
   qualys-mcp:
-    build:
-      dockerfile_inline: |
-        FROM python:3.12-slim
-        RUN pip install --no-cache-dir qualys-cli-mcp==1.0.0 && useradd -m app
-        USER app
-        CMD ["qualys-cli-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
+    <<: *hardening
+    build: ./qualys-mcp
+    tmpfs:
+      - /tmp
+      - /home/app:uid=1000,gid=1000,mode=700
+    networks: [qualys]
     restart: unless-stopped
     environment:
       QUALYS_USERNAME: ${QUALYS_USERNAME:?preencha no .env}
       QUALYS_PASSWORD: ${QUALYS_PASSWORD:?preencha no .env}
       QUALYS_MCP_DENY_WRITE: "1"
       QUALYS_MCP_ALLOWED_MODULES: vm,pc,pm,etm,was,asset,tc,ca,cs,csam,fim,edr,doctor
-      # Caps each answer near 50k tokens: Haiku costs 5x more above 100k.
+      # Caps each answer near 50k tokens: the models take 262k in total.
       QUALYS_MCP_MAX_RESPONSE: "150000"
+
+  # No published port and a network of its own: only the chat container can reach it.
+  falcon-mcp:
+    <<: *hardening
+    image: quay.io/crowdstrike/falcon-mcp:0.20.2@sha256:4d932ad6252fef828b1be646091586f4704ede5ac1a225dfaa6e83eda26087ad
+    networks: [falcon]
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0"]
+    restart: unless-stopped
+    environment:
+      FALCON_CLIENT_ID: ${FALCON_CLIENT_ID:?preencha no .env}
+      FALCON_CLIENT_SECRET: ${FALCON_CLIENT_SECRET:?preencha no .env}
+      FALCON_BASE_URL: ${FALCON_BASE_URL:?preencha no .env}
+      FALCON_MCP_READ_ONLY: "true"
+      FALCON_MCP_MODULES: ${FALCON_MCP_MODULES:-detections,hosts,spotlight,discover,intel}
+
+# Not internal: both MCP servers need the internet.
+networks:
+  qualys:
+  falcon:

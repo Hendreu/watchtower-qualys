@@ -13,6 +13,8 @@ services:
       WEBUI_ADMIN_PASSWORD: ${CHAT_PASSWORD:?preencha no .env}
       ENABLE_SIGNUP: "False"
       DEFAULT_LOCALE: pt-BR
+      # The .env always wins: settings changed on screen last only until the next restart.
+      ENABLE_PERSISTENT_CONFIG: "False"
       ENABLE_OLLAMA_API: "False"
       # Saved on first start; later changes are made on the Connections page.
       OPENAI_API_BASE_URLS: https://api.anthropic.com/v1
