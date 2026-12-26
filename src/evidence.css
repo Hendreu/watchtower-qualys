@@ -1,0 +1,50 @@
+.tool > button { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 32px; padding: 4px 6px; margin-left: -6px; font-size: 14px; line-height: 1.4; text-align: left; }
+.tool > button:hover { background: var(--soft); }
+.turn > .tool + .tool { margin-top: 0; }
+.tool .icon { width: 16px; height: 16px; color: var(--muted); }
+.tool b { font-weight: 600; }
+.tool .state { color: var(--muted); overflow-wrap: anywhere; }
+.tool.failed :is(.icon:first-child, .state) { color: var(--danger); }
+.spin { flex: none; width: 14px; height: 14px; margin: 1px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: spin .9s linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+
+.detail { position: fixed; inset: 0 0 0 auto; width: min(620px, 100vw); height: auto; max-width: none; max-height: none; margin: 0; padding: 20px 24px; overflow-y: auto; border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--text); box-shadow: -8px 0 32px rgb(0 0 0 / .1); }
+.detail header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.detail h3 { font-size: 18px; line-height: 1.4; font-weight: 600; }
+.detail header p { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.detail h4 { margin: 22px 0 8px; font-size: 14px; font-weight: 600; }
+.detail pre { padding: 14px 16px; border-radius: 10px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 var(--mono); }
+
+/* Its children are laid out by .turn, so that a wide table can pass the text column. */
+.turn > .answer { max-width: none; overflow-wrap: anywhere; }
+.answer > * { max-width: var(--measure); margin-inline: auto; }
+.answer > * + * { margin-top: 14px; }
+.answer :is(h3, h4, h5, h6) { margin-top: 26px; font-size: 18px; line-height: 1.4; font-weight: 600; }
+.answer > :first-child { margin-top: 0; }
+.answer :is(ul, ol) { padding-left: 26px; }
+.answer li + li, .answer li > * + * { margin-top: 6px; }
+.answer blockquote { padding-left: 16px; border-left: 3px solid var(--line); color: var(--muted); }
+.answer blockquote > * + * { margin-top: 14px; }
+.answer hr { border: 0; border-top: 1px solid var(--line); }
+.answer a { color: var(--link); text-underline-offset: 3px; }
+.answer strong { font-weight: 600; }
+.answer code { padding: 2px 5px; border-radius: 5px; background: var(--soft); font: .88em var(--mono); }
+.answer pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); font-size: 14px; line-height: 1.55; }
+.answer .raw { white-space: pre-wrap; }
+.answer pre code { padding: 0; background: none; font-size: inherit; }
+
+/* As wide as the text or, when it needs more, as wide as the page. */
+.answer .table { width: fit-content; min-width: min(100%, var(--measure)); max-width: 100%; max-height: min(640px, 72dvh); overflow: auto; margin-block: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+.table table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.table :is(th, td) { min-width: 30ch; max-width: 34ch; padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); background: var(--field); }
+.table .short { min-width: 0; max-width: none; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table th { position: sticky; top: 0; z-index: 1; background: var(--side); font-weight: 600; vertical-align: bottom; }
+.table :is(th, td):first-child { position: sticky; left: 0; }
+.table th:first-child { z-index: 2; }
+.table tbody tr:hover td { background: var(--side); }
+
+@media (max-width: 860px) {
+  .tool > button { min-height: 44px; }
+  .detail { inset: auto 0 0; width: 100vw; height: 80dvh; padding: 16px; border: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
+}
