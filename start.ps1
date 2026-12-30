@@ -16,9 +16,11 @@ if (-not $env:QUALYS_PASSWORD) {
 }
 # First run only: Open WebUI saves the key and connections; later changes are made on its Connections page.
 $firstRun = -not (Test-Path "$env:DATA_DIR\webui.db")
-$key = $env:ANTHROPIC_API_KEY
+$url = $env:LITELLM_BASE_URL
+if ($firstRun -and -not $url) { $url = Read-Host 'Endereco do LiteLLM (https://.../v1)' }
+$key = $env:LITELLM_API_KEY
 if ($firstRun -and -not $key) {
-    $key = [Net.NetworkCredential]::new('', (Read-Host 'Chave da API do Claude (sk-ant-...)' -AsSecureString)).Password
+    $key = [Net.NetworkCredential]::new('', (Read-Host 'Chave do LiteLLM' -AsSecureString)).Password
 }
 Write-Host 'Subindo o chat. Quando terminar, abra http://127.0.0.1:8080' -ForegroundColor Green
 $env:QUALYS_MCP_DENY_WRITE = '1'
@@ -31,10 +33,10 @@ $env:DEFAULT_LOCALE = 'pt-BR'
 # shortcut: no login, everyone is admin. Never expose this data folder on a server; use a fresh one with login there.
 $env:WEBUI_AUTH = 'False'
 $env:ENABLE_OLLAMA_API = 'False'
-$env:OPENAI_API_BASE_URLS = 'https://api.anthropic.com/v1'
+$env:OPENAI_API_BASE_URLS = $url
 $env:OPENAI_API_KEYS = $key
-$env:OPENAI_API_CONFIGS = '{"0":{"enable":true,"model_ids":["claude-haiku-5-5"]}}'
-$env:DEFAULT_MODELS = 'claude-haiku-5-5'
+$env:OPENAI_API_CONFIGS = '{"0":{"enable":true,"model_ids":["claude-local-qwen3.8-128b"]}}'
+$env:DEFAULT_MODELS = 'claude-local-qwen3.8-128b'
 $env:DEFAULT_MODEL_METADATA = '{"toolIds":["server:mcp:qualys"]}'
 # access_grants '*': every approved user may use the Qualys tools.
 $env:TOOL_SERVER_CONNECTIONS = '[{"type":"mcp","url":"http://127.0.0.1:8765/mcp","path":"","auth_type":"none","key":"","config":{"enable":true,"access_grants":[{"principal_type":"user","principal_id":"*","permission":"read"}]},"info":{"id":"qualys","name":"Qualys","description":"Consultas ao Qualys (somente leitura)"}}]'
