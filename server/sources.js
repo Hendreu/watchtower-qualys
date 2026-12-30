@@ -15,6 +15,7 @@ const MAX_QUESTION = 450_000;
 const MAX_CALLS = 40;
 
 // Para ligar outra ferramenta, basta uma entrada aqui. Sem URL, a fonte fica desligada.
+// `usage` é a instrução de uso que o modelo recebe quando a fonte está no ar.
 export const sources = [
   { id: 'qualys', name: 'Qualys', url: MCP_URL },
   {
@@ -28,13 +29,24 @@ export const sources = [
       strict: COOKIE_SECURE === '1',
     }).open,
   },
-  { id: 'falcon', name: 'CrowdStrike Falcon', url: FALCON_MCP_URL, guides: true, readOnly: true },
+  {
+    id: 'falcon',
+    name: 'CrowdStrike Falcon',
+    url: FALCON_MCP_URL,
+    guides: true,
+    readOnly: true,
+    usage: `Use para saber se um servidor ou estação tem o sensor do CrowdStrike, a versão, o último contato e as políticas aplicadas.
+Procure com falcon_search_hosts, filtrando por hostname; para vários de uma vez, use hostname:['SRV1','SRV2'].
+A chave de acesso pode liberar só parte do Falcon. Se não houver ferramenta de detecções, vulnerabilidades ou inteligência, diga que a chave não tem essa permissão, e não que o CrowdStrike está desconectado.`,
+  },
   {
     id: 'guardicore',
     name: 'Akamai Guardicore',
     url: GUARDICORE_USERNAME && GUARDICORE_PASSWORD && GUARDICORE_URL,
     // Not MCP: Akamai's hosted server needs an approved account, so this talks to the console API.
     open: createGuardicore({ url: GUARDICORE_URL, username: GUARDICORE_USERNAME, password: GUARDICORE_PASSWORD }).open,
+    usage: `Use para saber se um servidor tem agente (guardicore_search_agents), quais labels e IPs ele tem (guardicore_search_assets), que regras de segmentação existem (guardicore_search_rules) e que conexões ele recebe ou faz (guardicore_search_connections, com o id do ativo).
+Procure pelo nome curto do servidor, sem o domínio, ou pelo IP.`,
   },
 ].filter((s) => s.url);
 
